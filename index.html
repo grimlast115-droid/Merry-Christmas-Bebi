@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Merry Christmas, my love</title>
+<meta name="claude:search" content="A Christmas love letter gift page. Tap the bouquet, enter a 4-digit code, then read a letter that types itself out above photo frames. Pink and red, styled like a digital greeting card.">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@500;800&family=Nunito:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"></head><body>
+
+<button id="music" aria-label="Music on or off">🔊</button>
+
+<section id="start" class="on">
+<p class="script">Merry Christmas, Bebiii!</p>
+<button id="bouquet" aria-label="Open your gift">⭐</button>
+<p>Click the Star, Bebi</p>
+</section>
+
+<section id="lock">
+<h1>Enter Password</h1>
+<p id="hint"></p>
+<div class="boxes"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<p id="msg" role="status"></p>
+<div class="pad" id="pad"></div>
+</section>
+
+<section id="win">
+<h1>Yeheyyy, you did it, Bebi ko!</h1>
+<p>You're so good haa :)</p>
+<button class="cta" id="claim">Claim your Surprise Here</button>
+</section>
+
+<section id="letter">
+<h2 class="script" style="color:var(--red)">Merry Christmas, Lovelove ko!</h2>
+<div class="paper"><span class="bow" aria-hidden="true">🎀</span><span id="text"></span></div>
+<p class="script" aria-hidden="true">mwa mwa mwa</p>
+<div class="photos" id="photos"></div>
+</section>
+
+<footer>© 2026 Nikko. Merry Christmas, Alex (Mah Wife)</footer>
+
+<script>
+/* EDIT THESE */
+const CODE="061726";
+const HINT="Hint: Anniversary natin, Love (MM/DD/YY)";
+const LETTER=`Hello, Bebi,
+
+Merry Christmas! Firstly, I would like you to know that I am very glad and happy to celebrate the holidays with you. Even though we're far from each other, I can still feel the love that you're sending.
+
+I know that this year, we had so many ups and downs. We had a hard time dealing with our misunderstandings and problems. 
+
+But despite everything we've been through, I'm still grateful that we never gave up on each other. We've had moments when things weren't easy, but we still found our way back to one another.
+
+But again, this is a Christmas letter, hehe. I'm glad to have you, and I'm glad that we're celebrating Christmas together. Thank you for always choosing us, love.
+
+More Christmas, holidays, and core memories to come for us, love. I'm thankful that you're the one by my side, especially during the happy moments of my holidays.
+
+I hope that as we welcome another year, we continue to grow together, understand each other better, and create more beautiful memories along the way.
+
+Mahal na mahal kita, Bebi.`;
+const PHOTOS=["","",""]; // photo links or data: URIs
+const SONG="be-with-you.mp3"; // built-in Christmas tune plays if this file is missing
+
+const $=id=>document.getElementById(id);
+const show=id=>{document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));scrollTo(0,0)};
+$('hint').textContent=HINT;
+$('bouquet').onclick=()=>show('lock');
+let typed="";
+const draw=()=>document.querySelectorAll('.boxes i').forEach((b,i)=>{const f=i<typed.length;b.className=f?'f':'';b.textContent=f?'•':''});
+function press(k){
+  if(typed.length>=6&&k!=='C'&&k!=='←')return;
+  $('msg').textContent='';
+  if(k==='C')typed='';else if(k==='←')typed=typed.slice(0,-1);else typed+=k;
+  draw();
+  if(typed.length===6)setTimeout(()=>{
+    if(typed===CODE)show('win');
+    else if(typed.length===6){typed='';draw();$('msg').textContent='Nakalimutan mo, love. Charot, try again, Bebi.'}
+  },350);
+}
+['1','2','3','4','5','6','7','8','9','C','0','←'].forEach(k=>{
+  const b=document.createElement('button');b.textContent=k;b.onclick=()=>press(k);
+  if(k==='←')b.setAttribute('aria-label','Delete');
+  $('pad').append(b);
+});
+PHOTOS.forEach((src,i)=>{
+  const f=document.createElement('figure'),d=document.createElement('div');
+  if(src)d.style.backgroundImage=`url("${src}")`;else d.textContent=['🎄','❤️','⭐'][i%3];
+  f.append(d);$('photos').append(f);
+});
+$('claim').onclick=()=>{
+  show('letter');
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){$('text').textContent=LETTER;return}
+  let n=0;const t=setInterval(()=>{$('text').textContent=LETTER.slice(0,++n);if(n>=LETTER.length)clearInterval(t)},35);
+};
+
+/* MUSIC */
+let audio=SONG?new Audio(SONG):null;
+if(audio){audio.loop=true;audio.onerror=()=>{audio=null;play()}}
+let ctx,next=0,muted=false;
+// "We Wish You a Merry Christmas" (traditional): [note, beats]
+const TUNE=[[62,1],[67,1],[67,.5],[69,.5],[67,.5],[66,.5],[64,1],[64,1],[64,1],[69,1],[69,.5],[71,.5],[69,.5],[67,.5],[66,1],[62,1],[62,1],[71,1],[71,.5],[72,.5],[71,.5],[69,.5],[67,1],[64,1],[62,.5],[62,.5],[64,1],[69,1],[66,1],[67,2]];
+function schedule(){
+  if(muted||ctx.state!=='running'||next>ctx.currentTime+1)return;
+  let t=Math.max(next,ctx.currentTime+.1);
+  TUNE.forEach(([m,beats])=>{
+    const o=ctx.createOscillator(),g=ctx.createGain(),len=beats*.45;
+    o.type='triangle';o.frequency.value=440*2**((m+12-69)/12);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+len);
+    o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+len);
+    t+=len;
+  });
+  next=t+1;
+}
+function play(){
+  if(muted)return;
+  if(audio){audio.play().catch(()=>{});return}
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)return;
+  if(!ctx){ctx=new AC();setInterval(schedule,250)}
+  ctx.resume().then(schedule);
+}
+const playing=()=>audio?!audio.paused:ctx?.state==='running';
+$('music').onclick=e=>{
+  e.stopPropagation();
+  muted=playing();
+  $('music').textContent=muted?'🔇':'🔊';
+  if(!muted)play();
+  else if(audio)audio.pause();
+  else ctx.suspend();
+};
+play(); // works if the browser allows autoplay
+['click','keydown'].forEach(ev=>document.addEventListener(ev,()=>{if(!playing())play()}));
+</script>
+</body></html>
